@@ -1,7 +1,11 @@
 "use client";
 
 import { formatCurrency } from "../../lib/api";
-import type { CategoryBreakdownItem, DailySalesPoint } from "../../lib/types";
+import type {
+  CategoryBreakdownItem,
+  DailySalesPoint,
+  HourlyComparisonPoint,
+} from "../../lib/types";
 
 export function RevenueTrendChart({ points }: { points: DailySalesPoint[] }) {
   const maxRevenue = Math.max(...points.map((p) => p.revenue), 0);
@@ -79,6 +83,70 @@ export function CategoryBreakdownChart({
           </div>
         );
       })}
+    </div>
+  );
+}
+
+export function HourlyComparisonChart({
+  points,
+}: {
+  points: HourlyComparisonPoint[];
+}) {
+  const activePoints = points.filter(
+    (p) => p.visitors > 0 || p.transactions > 0 || (p.hour >= 8 && p.hour <= 22)
+  );
+  const maxCount = Math.max(
+    ...activePoints.map((p) => Math.max(p.visitors, p.transactions)),
+    0
+  );
+
+  if (maxCount === 0) {
+    return (
+      <div className="chart-empty-note">
+        No hourly visitor or transaction activity recorded for the selected date.
+      </div>
+    );
+  }
+
+  return (
+    <div className="chart-wrap">
+      <div className="legend-row">
+        <span className="legend-item">
+          <span className="legend-swatch legend-swatch--visitors" />
+          Visitors
+        </span>
+        <span className="legend-item">
+          <span className="legend-swatch legend-swatch--tx" />
+          Transactions
+        </span>
+      </div>
+      <div
+        className="hourly-chart"
+        role="img"
+        aria-label="Hourly visitor and transaction activity"
+      >
+        {activePoints.map((pt) => {
+          const vPct = Math.round((pt.visitors / maxCount) * 100);
+          const tPct = Math.round((pt.transactions / maxCount) * 100);
+          return (
+            <div key={pt.hour} className="hourly-col">
+              <div className="hourly-bars">
+                <div
+                  className="hourly-bar hourly-bar--visitors"
+                  style={{ height: `${Math.max(vPct, pt.visitors > 0 ? 10 : 0)}%` }}
+                  title={`${pt.label}: ${pt.visitors} visitor(s)`}
+                />
+                <div
+                  className="hourly-bar hourly-bar--tx"
+                  style={{ height: `${Math.max(tPct, pt.transactions > 0 ? 10 : 0)}%` }}
+                  title={`${pt.label}: ${pt.transactions} transaction(s)`}
+                />
+              </div>
+              <div className="bar-day-label">{pt.label.slice(0, 2)}h</div>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }

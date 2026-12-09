@@ -1010,6 +1010,125 @@ body {
   margin-top: 8px;
 }
 
+/* Hourly CCTV comparison chart & Video preview */
+.legend-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.legend-swatch--visitors {
+  background: #2563eb;
+}
+
+.legend-swatch--tx {
+  background: #10b981;
+}
+
+.hourly-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  overflow-x: auto;
+  padding-top: 8px;
+}
+
+.hourly-col {
+  flex: 1;
+  min-width: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.hourly-bars {
+  height: 120px;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  background: #f8fafc;
+  border-radius: 7px;
+  padding: 4px;
+}
+
+.hourly-bar {
+  width: 9px;
+  border-radius: 4px 4px 0 0;
+  transition: height 0.25s ease;
+}
+
+.hourly-bar--visitors {
+  background: #2563eb;
+}
+
+.hourly-bar--tx {
+  background: #10b981;
+}
+
+.video-preview-wrap {
+  position: relative;
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0f172a;
+  border: 1px solid #cbd5e1;
+}
+
+.video-preview-player {
+  display: block;
+  width: 100%;
+  max-height: 300px;
+  object-fit: contain;
+}
+
+.entry-line-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 2px dashed #f59e0b;
+  pointer-events: none;
+}
+
+.entry-line-label {
+  position: absolute;
+  right: 8px;
+  top: -20px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(245, 158, 11, 0.92);
+  color: #111827;
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+
+.summary-callout {
+  background: linear-gradient(135deg, #eff6ff, #f8fafc);
+  border: 1px solid #bfdbfe;
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #1e293b;
+}
+
 /* Toasts */
 .toast-container {
   position: fixed;

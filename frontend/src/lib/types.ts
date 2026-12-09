@@ -112,3 +112,130 @@ export interface VoiceParseResponse {
   query: string;
   matches: Product[];
 }
+
+export interface CCTVTrackSession {
+  id: number;
+  visit_id: number;
+  video_id: number;
+  raw_track_id: number;
+  entered_at: string;
+  exited_at: string | null;
+  duration_seconds: number;
+  entry_offset_sec: number;
+  exit_offset_sec: number;
+  crossed_entry_line: boolean;
+  direction: string;
+  reid_similarity: number | null;
+}
+
+export interface CCTVVisit {
+  id: number;
+  video_id: number;
+  track_id: number;
+  entered_at: string;
+  exited_at: string | null;
+  duration_seconds: number;
+  entry_offset_sec: number;
+  exit_offset_sec: number;
+  crossed_entry_line: boolean;
+  direction: string;
+  session_count: number;
+  sessions: CCTVTrackSession[];
+}
+
+export interface CCTVVideo {
+  id: number;
+  filename: string;
+  recorded_at: string;
+  duration_seconds: number;
+  fps: number;
+  frame_count: number;
+  entry_line_ratio: number;
+  reid_similarity_threshold: number;
+  reid_max_gap_seconds: number;
+  detector_used: string;
+  status: "pending" | "processing" | "completed" | "failed";
+  progress: number;
+  has_annotated_video: boolean;
+  error_message: string | null;
+  raw_track_count: number;
+  total_visitors: number;
+  total_entries: number;
+  total_exits: number;
+  avg_duration_seconds: number;
+  created_at: string;
+  completed_at: string | null;
+}
+
+export interface CCTVVideoDetail extends CCTVVideo {
+  visits: CCTVVisit[];
+}
+
+export interface HourlyVisitorPoint {
+  hour: number;
+  label: string;
+  visitors: number;
+  entries: number;
+}
+
+export interface CCTVAnalytics {
+  date: string;
+  total_videos: number;
+  completed_videos: number;
+  raw_track_count: number;
+  total_visitors: number;
+  total_entries: number;
+  total_exits: number;
+  avg_visit_duration_seconds: number;
+  peak_hours: string[];
+  hourly_activity: HourlyVisitorPoint[];
+  recent_visits: CCTVVisit[];
+}
+
+export interface TransactionMatchPair {
+  visit_id: number;
+  track_id: number;
+  visited_at: string;
+  transaction_id: number;
+  transaction_at: string;
+  transaction_total: number;
+  payment_method: string;
+  time_diff_seconds: number;
+}
+
+export interface TransactionReconciliation {
+  date: string;
+  window_minutes: number;
+  total_detected_visitors: number;
+  total_recorded_transactions: number;
+  estimated_matches: number;
+  visits_without_transactions: number;
+  transactions_without_visits: number;
+  matched_pairs: TransactionMatchPair[];
+  unmatched_visits: CCTVVisit[];
+  unmatched_transaction_ids: number[];
+  disclaimer: string;
+}
+
+export interface HourlyComparisonPoint {
+  hour: number;
+  label: string;
+  visitors: number;
+  transactions: number;
+  sales: number;
+}
+
+export interface CombinedDailyReport {
+  date: string;
+  window_minutes: number;
+  total_visitors: number;
+  total_entries: number;
+  peak_visitor_hours: string[];
+  avg_visit_duration_seconds: number;
+  total_sales: number;
+  total_transactions: number;
+  best_selling_products: BestSellerItem[];
+  visitor_vs_transaction: TransactionReconciliation;
+  hourly_comparison: HourlyComparisonPoint[];
+  daily_summary_text: string;
+}

@@ -1,5 +1,9 @@
 import type {
+  CCTVAnalytics,
+  CCTVVideo,
+  CCTVVideoDetail,
   CheckoutPayload,
+  CombinedDailyReport,
   DailyReport,
   InventorySummary,
   Product,
@@ -7,6 +11,7 @@ import type {
   ProductPayload,
   StockAdjustmentPayload,
   Transaction,
+  TransactionReconciliation,
   VoiceParseResponse,
 } from "./types";
 
@@ -138,4 +143,115 @@ export function formatDateTime(isoString: string): string {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(date);
+}
+
+export async function uploadCCTVVideo(
+  file: File,
+  options: {
+    recordedAt?: string;
+    entryLineRatio?: number;
+    reidSimilarityThreshold?: number;
+    reidMaxGapSeconds?: number;
+  } = {}
+): Promise<CCTVVideo> {
+  const formData = new FormData();
+  formData.append("file", file);
+  if (options.recordedAt) {
+    formData.append("recorded_at", options.recordedAt);
+  }
+  if (options.entryLineRatio !== undefined) {
+    formData.append("entry_line_ratio", String(options.entryLineRatio));
+  }
+  if (options.reidSimilarityThreshold !== undefined) {
+    formData.append(
+      "reid_similarity_threshold",
+      String(options.reidSimilarityThreshold)
+    );
+  }
+  if (options.reidMaxGapSeconds !== undefined) {
+    formData.append("reid_max_gap_seconds", String(options.reidMaxGapSeconds));
+  }
+
+  const response = await fetch(`${API_BASE_URL}/api/cctv/videos/upload`, {
+    method: "POST",
+    body: formData,
+  });
+
+  if (!response.ok) {
+    let message = `Upload failed (${response.status})`;
+    try {
+      const body = await response.json();
+      if (typeof body?.detail === "string") {
+        message = body.detail;
+      }
+    } catch {
+      // keep fallback
+    }
+    throw new Error(message);
+  }
+  return response.json() as Promise<CCTVVideo>;
+}
+
+export function getCCTVVideos(): Promise<CCTVVideo[]> {
+  return request<CCTVVideo[]>("/api/cctv/videos");
+}
+
+export function getCCTVVideoDetail(videoId: number): Promise<CCTVVideoDetail> {
+  return request<CCTVVideoDetail>(`/api/cctv/videos/${videoId}`);
+}
+
+export function getCCTVStreamUrl(videoId: number): string {
+  return `${API_BASE_URL}/api/cctv/videos/${videoId}/stream`;
+}
+
+export function getCCTVAnnotatedStreamUrl(videoId: number): string {
+  return `${API_BASE_URL}/api/cctv/videos/${videoId}/annotated`;
+}
+
+export function reprocessCCTVVideo(
+  videoId: number,
+  entryLineRatio: number,
+  recordedAt?: string,
+  reidSimilarityThreshold = 0.78,
+  reidMaxGapSeconds = 120
+): Promise<CCTVVideo> {
+  return request<CCTVVideo>(`/api/cctv/videos/${videoId}/process`, {
+    method: "POST",
+    body: JSON.stringify({
+      entry_line_ratio: entryLineRatio,
+      recorded_at: recordedAt ?? null,
+      reid_similarity_threshold: reidSimilarityThreshold,
+      reid_max_gap_seconds: reidMaxGapSeconds,
+    }),
+  });
+}
+
+export function deleteCCTVVideo(videoId: number): Promise<void> {
+  return request<void>(`/api/cctv/videos/${videoId}`, {
+    method: "DELETE",
+  });
+}
+
+export function getCCTVAnalytics(date: string): Promise<CCTVAnalytics> {
+  return request<CCTVAnalytics>(
+    `/api/cctv/analytics?date=${encodeURIComponent(date)}`
+  );
+}
+
+export function getCCTVReconciliation(
+  date: string,
+  windowMinutes: number
+): Promise<TransactionReconciliation> {
+  return request<TransactionReconciliation>(
+    `/api/cctv/reconciliation?date=${encodeURIComponent(date)}&window_minutes=${windowMinutes}`
+  );
+}
+
+export function getCombinedDailyReport(
+  date: string,
+  windowMinutes: number
+): Promise<CombinedDailyReport> {
+  return request<CombinedDailyReport>(
+    `/api/cctv/daily-report?date=${encodeURIComponent(date)}&window_minutes=${windowMinutes}`
+  );
 }
