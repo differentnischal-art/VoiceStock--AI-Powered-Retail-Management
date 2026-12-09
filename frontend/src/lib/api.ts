@@ -1,4 +1,5 @@
 import type {
+  BusinessReport,
   CCTVAnalytics,
   CCTVVideo,
   CCTVVideoDetail,
@@ -9,6 +10,7 @@ import type {
   Product,
   ProductFilters,
   ProductPayload,
+  ReportPeriod,
   StockAdjustmentPayload,
   Transaction,
   TransactionReconciliation,
@@ -253,5 +255,15 @@ export function getCombinedDailyReport(
 ): Promise<CombinedDailyReport> {
   return request<CombinedDailyReport>(
     `/api/cctv/daily-report?date=${encodeURIComponent(date)}&window_minutes=${windowMinutes}`
+  );
+}
+
+export function getBusinessReport(
+  period: ReportPeriod,
+  date: string,
+  windowMinutes: number
+): Promise<BusinessReport> {
+  return request<BusinessReport>(
+    `/api/business-reports?period=${period}&date=${encodeURIComponent(date)}&window_minutes=${windowMinutes}`
   );
 }

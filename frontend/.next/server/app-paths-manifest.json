@@ -1,1 +1,5 @@
-{}
+{
+  "/business-reports/page": "app/business-reports/page.js",
+  "/billing/page": "app/billing/page.js",
+  "/cctv/page": "app/cctv/page.js"
+}

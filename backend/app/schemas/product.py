@@ -74,6 +74,10 @@ class ProductUpdate(BaseModel):
 class StockAdjustmentRequest(BaseModel):
     operation: Literal["in", "out"]
     quantity: int = Field(..., gt=0, description="Quantity must be greater than zero")
+    reason: Literal["restock", "damaged", "expired", "shrinkage", "adjustment"] = (
+        "adjustment"
+    )
+    notes: str | None = Field(default=None, max_length=250)
 
 
 class ProductResponse(BaseModel):

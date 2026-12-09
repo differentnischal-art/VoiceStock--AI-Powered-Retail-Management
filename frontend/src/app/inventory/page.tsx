@@ -10,7 +10,12 @@ import { StatusBadge } from "../../components/ui/StatusBadge";
 import { SummaryCard } from "../../components/ui/SummaryCard";
 import { useInventory } from "../../hooks/useInventory";
 import { formatCurrency } from "../../lib/api";
-import type { Product, ProductPayload, StockOperation } from "../../lib/types";
+import type {
+  Product,
+  ProductPayload,
+  StockAdjustmentReason,
+  StockOperation,
+} from "../../lib/types";
 
 export default function InventoryPage() {
   const {
@@ -71,9 +76,11 @@ export default function InventoryPage() {
   const handleStockAdjust = async (
     productId: number,
     operation: StockOperation,
-    quantity: number
+    quantity: number,
+    reason?: StockAdjustmentReason,
+    notes?: string
   ) => {
-    await adjustStock(productId, { operation, quantity });
+    await adjustStock(productId, { operation, quantity, reason, notes });
     showToast(
       `Stock ${operation === "in" ? "increased" : "reduced"} by ${quantity} units.`,
       "success"

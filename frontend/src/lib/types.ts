@@ -23,10 +23,18 @@ export interface ProductPayload {
 }
 
 export type StockOperation = "in" | "out";
+export type StockAdjustmentReason =
+  | "restock"
+  | "damaged"
+  | "expired"
+  | "shrinkage"
+  | "adjustment";
 
 export interface StockAdjustmentPayload {
   operation: StockOperation;
   quantity: number;
+  reason?: StockAdjustmentReason;
+  notes?: string;
 }
 
 export interface CategoryBreakdownItem {
@@ -238,4 +246,120 @@ export interface CombinedDailyReport {
   visitor_vs_transaction: TransactionReconciliation;
   hourly_comparison: HourlyComparisonPoint[];
   daily_summary_text: string;
+}
+
+export type ReportPeriod = "daily" | "weekly" | "monthly";
+
+export interface PeriodSalesSummary {
+  period: ReportPeriod;
+  start_date: string;
+  end_date: string;
+  revenue: number;
+  cogs: number;
+  gross_profit: number;
+  profit_margin_pct: number;
+  damaged_loss_value: number;
+  net_profit: number;
+  transactions: number;
+  average_order_value: number;
+  previous_start_date: string;
+  previous_end_date: string;
+  previous_revenue: number;
+  previous_gross_profit: number;
+  previous_transactions: number;
+  revenue_change_pct: number | null;
+  profit_change_pct: number | null;
+  transactions_change_pct: number | null;
+}
+
+export interface ProductProfitabilityItem {
+  product_id: number | null;
+  product_name: string;
+  category: string;
+  purchase_cost: number;
+  selling_price: number;
+  quantity_sold: number;
+  revenue: number;
+  cogs: number;
+  gross_profit: number;
+  profit_margin_pct: number;
+}
+
+export interface TimeBucketSalesPoint {
+  date: string;
+  label: string;
+  revenue: number;
+  gross_profit: number;
+  transactions: number;
+}
+
+export interface HourlySalesPoint {
+  hour: number;
+  label: string;
+  revenue: number;
+  transactions: number;
+}
+
+export interface CCTVReportSummary {
+  unique_visitors: number;
+  line_crossings: number;
+  entries: number;
+  exits: number;
+  transactions: number;
+  estimated_matches: number;
+  visits_without_transactions: number;
+  transactions_without_visits: number;
+  conversion_rate_pct: number | null;
+  avg_visit_duration_seconds: number;
+  peak_hours: string[];
+  disclaimer: string;
+}
+
+export interface InventoryLossItem {
+  id: number;
+  product_name: string;
+  quantity: number;
+  reason: string;
+  unit_cost: number;
+  loss_value: number;
+  notes: string | null;
+  created_at: string;
+}
+
+export interface InventoryHealthSummary {
+  total_products: number;
+  total_stock_units: number;
+  inventory_cost_value: number;
+  potential_retail_value: number;
+  low_stock_count: number;
+  out_of_stock_count: number;
+  damaged_units: number;
+  damaged_loss_value: number;
+  low_stock_products: Product[];
+  loss_records: InventoryLossItem[];
+}
+
+export interface AIFeedbackItem {
+  category:
+    | "top_performer"
+    | "low_margin"
+    | "restock"
+    | "loss"
+    | "cctv_conversion";
+  severity: "positive" | "warning" | "info";
+  title: string;
+  detail: string;
+  recommendation: string;
+}
+
+export interface BusinessReport {
+  generated_at: string;
+  sales_summary: PeriodSalesSummary;
+  best_sellers: BestSellerItem[];
+  product_profitability: ProductProfitabilityItem[];
+  sales_trend: TimeBucketSalesPoint[];
+  hourly_sales: HourlySalesPoint[];
+  cctv_summary: CCTVReportSummary;
+  inventory_health: InventoryHealthSummary;
+  ai_feedback: AIFeedbackItem[];
 }

@@ -1,7 +1,11 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import type { Product, StockOperation } from "../../lib/types";
+import type {
+  Product,
+  StockAdjustmentReason,
+  StockOperation,
+} from "../../lib/types";
 
 interface StockAdjustModalProps {
   open: boolean;
@@ -12,7 +16,9 @@ interface StockAdjustModalProps {
   onSubmit: (
     productId: number,
     operation: StockOperation,
-    quantity: number
+    quantity: number,
+    reason?: StockAdjustmentReason,
+    notes?: string
   ) => Promise<void>;
 }
 
@@ -26,12 +32,16 @@ export function StockAdjustModal({
 }: StockAdjustModalProps) {
   const [operation, setOperation] = useState<StockOperation>(initialOperation);
   const [quantity, setQuantity] = useState("1");
+  const [reason, setReason] = useState<StockAdjustmentReason>("adjustment");
+  const [notes, setNotes] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open) return;
     setOperation(initialOperation);
     setQuantity("1");
+    setReason(initialOperation === "in" ? "restock" : "adjustment");
+    setNotes("");
     setFormError(null);
   }, [open, initialOperation, product]);
 
@@ -62,7 +72,13 @@ export function StockAdjustModal({
     }
 
     try {
-      await onSubmit(product.id, operation, parsedQty);
+      await onSubmit(
+        product.id,
+        operation,
+        parsedQty,
+        reason,
+        notes.trim() || undefined
+      );
       onClose();
     } catch (err) {
       setFormError(
@@ -168,6 +184,43 @@ export function StockAdjustModal({
                 {preset}
               </button>
             ))}
+          </div>
+
+          <div className="form-grid">
+            <label className="form-field">
+              <span>Reason</span>
+              <select
+                className="select"
+                value={reason}
+                onChange={(e) =>
+                  setReason(e.target.value as StockAdjustmentReason)
+                }
+              >
+                {operation === "in" ? (
+                  <>
+                    <option value="restock">Restock</option>
+                    <option value="adjustment">Adjustment</option>
+                  </>
+                ) : (
+                  <>
+                    <option value="adjustment">Manual Adjustment</option>
+                    <option value="damaged">Damaged (Loss)</option>
+                    <option value="expired">Expired (Loss)</option>
+                    <option value="shrinkage">Shrinkage (Loss)</option>
+                  </>
+                )}
+              </select>
+            </label>
+
+            <label className="form-field">
+              <span>Notes (Optional)</span>
+              <input
+                type="text"
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="e.g., Torn pack"
+              />
+            </label>
           </div>
 
           <div className="modal-actions">

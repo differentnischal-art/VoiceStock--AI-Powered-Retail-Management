@@ -1129,6 +1129,88 @@ body {
   color: #1e293b;
 }
 
+/* AI Business Feedback & Print Styles */
+.feedback-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.feedback-card {
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #2563eb;
+  border-radius: 12px;
+  padding: 14px 16px;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.feedback-card--positive {
+  border-left-color: #10b981;
+  background: #f0fdf4;
+}
+
+.feedback-card--warning {
+  border-left-color: #f59e0b;
+  background: #fffbeb;
+}
+
+.feedback-card h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.feedback-card p {
+  margin: 0;
+  font-size: 13px;
+  color: #334155;
+  line-height: 1.45;
+}
+
+.feedback-rec {
+  font-size: 12px;
+  font-weight: 600;
+  color: #1e40af;
+}
+
+.print-only-header {
+  display: none;
+}
+
+@media print {
+  .sidebar,
+  .header-actions,
+  .no-print,
+  .toast-container {
+    display: none !important;
+  }
+
+  .shell {
+    display: block;
+  }
+
+  .main {
+    padding: 0;
+  }
+
+  .card {
+    box-shadow: none;
+    break-inside: avoid;
+    border-color: #cbd5e1;
+  }
+
+  .print-only-header {
+    display: block;
+    margin-bottom: 12px;
+    border-bottom: 2px solid #0f172a;
+    padding-bottom: 8px;
+  }
+}
+
 /* Toasts */
 .toast-container {
   position: fixed;

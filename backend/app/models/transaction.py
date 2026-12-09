@@ -43,5 +43,6 @@ class TransactionItem(Base):
     product_name: Mapped[str] = mapped_column(String(120), nullable=False)
     quantity: Mapped[int] = mapped_column(Integer, nullable=False)
     unit_price: Mapped[float] = mapped_column(Float, nullable=False)
+    unit_cost: Mapped[float | None] = mapped_column(Float, nullable=True)
 
     transaction: Mapped["Transaction"] = relationship(back_populates="items")

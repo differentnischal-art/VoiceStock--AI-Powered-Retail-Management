@@ -5,6 +5,8 @@ import type {
   CategoryBreakdownItem,
   DailySalesPoint,
   HourlyComparisonPoint,
+  HourlySalesPoint,
+  TimeBucketSalesPoint,
 } from "../../lib/types";
 
 export function RevenueTrendChart({ points }: { points: DailySalesPoint[] }) {
@@ -147,6 +149,101 @@ export function HourlyComparisonChart({
           );
         })}
       </div>
+    </div>
+  );
+}
+
+export function ProfitVsRevenueChart({
+  points,
+}: {
+  points: TimeBucketSalesPoint[];
+}) {
+  const displayPoints = points.slice(-14);
+  const maxVal = Math.max(
+    ...displayPoints.map((p) => Math.max(p.revenue, p.gross_profit, 0)),
+    0
+  );
+
+  if (maxVal === 0) {
+    return (
+      <div className="chart-empty-note">
+        No sales revenue or profit recorded in this period yet.
+      </div>
+    );
+  }
+
+  return (
+    <div className="chart-wrap">
+      <div className="legend-row">
+        <span className="legend-item">
+          <span className="legend-swatch legend-swatch--visitors" />
+          Revenue
+        </span>
+        <span className="legend-item">
+          <span className="legend-swatch legend-swatch--tx" />
+          Gross Profit
+        </span>
+      </div>
+      <div className="hourly-chart" role="img" aria-label="Revenue vs Gross Profit">
+        {displayPoints.map((pt) => {
+          const rPct = Math.round((pt.revenue / maxVal) * 100);
+          const pPct = Math.round((Math.max(0, pt.gross_profit) / maxVal) * 100);
+          return (
+            <div key={pt.date} className="hourly-col" style={{ minWidth: "38px" }}>
+              <div className="hourly-bars">
+                <div
+                  className="hourly-bar hourly-bar--visitors"
+                  style={{ height: `${Math.max(rPct, pt.revenue > 0 ? 8 : 0)}%` }}
+                  title={`${pt.label}: Revenue ${formatCurrency(pt.revenue)}`}
+                />
+                <div
+                  className="hourly-bar hourly-bar--tx"
+                  style={{
+                    height: `${Math.max(pPct, pt.gross_profit > 0 ? 8 : 0)}%`,
+                  }}
+                  title={`${pt.label}: Profit ${formatCurrency(pt.gross_profit)}`}
+                />
+              </div>
+              <div className="bar-day-label">{pt.label}</div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+export function HourlySalesChart({ points }: { points: HourlySalesPoint[] }) {
+  const active = points.filter(
+    (p) => p.revenue > 0 || (p.hour >= 8 && p.hour <= 22)
+  );
+  const maxRev = Math.max(...active.map((p) => p.revenue), 0);
+
+  if (maxRev === 0) {
+    return (
+      <div className="chart-empty-note">
+        No hourly sales activity recorded for the selected period.
+      </div>
+    );
+  }
+
+  return (
+    <div className="hourly-chart" role="img" aria-label="Hourly sales trend">
+      {active.map((pt) => {
+        const pct = Math.round((pt.revenue / maxRev) * 100);
+        return (
+          <div key={pt.hour} className="hourly-col">
+            <div className="hourly-bars">
+              <div
+                className="hourly-bar hourly-bar--tx"
+                style={{ height: `${Math.max(pct, pt.revenue > 0 ? 10 : 0)}%` }}
+                title={`${pt.label}: ${formatCurrency(pt.revenue)} (${pt.transactions} bills)`}
+              />
+            </div>
+            <div className="bar-day-label">{pt.label.slice(0, 2)}h</div>
+          </div>
+        );
+      })}
     </div>
   );
 }

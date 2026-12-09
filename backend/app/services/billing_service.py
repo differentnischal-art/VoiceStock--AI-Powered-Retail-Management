@@ -60,6 +60,7 @@ class BillingService:
                     product_name=product.name,
                     quantity=qty,
                     unit_price=product.selling_price,
+                    unit_cost=product.purchase_price,
                 )
             )
 

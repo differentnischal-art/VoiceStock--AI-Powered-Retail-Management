@@ -1,6 +1,7 @@
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 from app.models.product import Product
+from app.models.stock_movement import StockMovement
 from app.repositories.product_repository import ProductRepository
 from app.schemas.product import (
     CategoryBreakdownItem,
@@ -72,6 +73,8 @@ class InventoryService:
         product = self.get_product(product_id)
         if payload.operation == "in":
             new_stock = product.stock + payload.quantity
+            reason = payload.reason if payload.reason != "adjustment" else "restock"
+            loss_value = 0.0
         else:
             if payload.quantity > product.stock:
                 raise HTTPException(
@@ -82,7 +85,24 @@ class InventoryService:
                     ),
                 )
             new_stock = product.stock - payload.quantity
+            reason = payload.reason
+            loss_value = (
+                round(payload.quantity * product.purchase_price, 2)
+                if reason in ("damaged", "expired", "shrinkage")
+                else 0.0
+            )
 
+        movement = StockMovement(
+            product_id=product.id,
+            product_name=product.name,
+            operation=payload.operation,
+            quantity=payload.quantity,
+            reason=reason,
+            unit_cost=product.purchase_price,
+            loss_value=loss_value,
+            notes=payload.notes.strip() if payload.notes else None,
+        )
+        self.repo.db.add(movement)
         return self.repo.update(product, {"stock": new_stock})
 
     def get_summary(self) -> InventorySummaryResponse:

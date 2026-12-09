@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
+from app.api.routes.business_report import router as business_report_router
 from app.api.routes.cctv import router as cctv_router
 from app.api.routes.inventory import router as inventory_router
 from app.api.routes.retail import router as retail_router
@@ -11,6 +12,7 @@ from app.database.connection import SessionLocal, engine
 from app.database.seed import seed_products_if_empty
 from app.models.cctv import CCTVTrackSession, CCTVVideo, CCTVVisit  # noqa: F401
 from app.models.product import Product  # noqa: F401 - register model metadata
+from app.models.stock_movement import StockMovement  # noqa: F401
 from app.models.transaction import Transaction, TransactionItem  # noqa: F401
 
 
@@ -53,6 +55,15 @@ def _ensure_cctv_columns() -> None:
                 text("ALTER TABLE cctv_visits ADD COLUMN session_count INTEGER NOT NULL DEFAULT 1")
             )
 
+        tx_item_cols = {
+            row[1]
+            for row in conn.execute(text("PRAGMA table_info(transaction_items)")).fetchall()
+        }
+        if tx_item_cols and "unit_cost" not in tx_item_cols:
+            conn.execute(
+                text("ALTER TABLE transaction_items ADD COLUMN unit_cost FLOAT")
+            )
+
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
@@ -80,6 +91,7 @@ app.add_middleware(
 app.include_router(inventory_router)
 app.include_router(retail_router)
 app.include_router(cctv_router)
+app.include_router(business_report_router)
 
 
 @app.get("/api/health")
