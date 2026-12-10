@@ -13,6 +13,7 @@ interface IconBadgeProps {
   tone?: IconTone;
   size?: "sm" | "md" | "lg";
   rounded?: boolean;
+  title?: string;
 }
 
 export function IconBadge({
@@ -20,8 +21,9 @@ export function IconBadge({
   tone = "emerald",
   size = "md",
   rounded = false,
+  title,
 }: IconBadgeProps) {
-  const iconPx = size === "sm" ? 16 : size === "lg" ? 24 : 20;
+  const iconPx = size === "sm" ? 17 : size === "lg" ? 26 : 22;
   const classes = [
     "icon-badge",
     `icon-badge--${tone}`,
@@ -32,8 +34,8 @@ export function IconBadge({
     .join(" ");
 
   return (
-    <span className={classes} aria-hidden="true">
-      <Icon size={iconPx} strokeWidth={2.2} />
+    <span className={classes} title={title} aria-hidden={!title}>
+      <Icon size={iconPx} strokeWidth={2.25} />
     </span>
   );
 }

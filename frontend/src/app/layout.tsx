@@ -8,6 +8,11 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
+        <div className="bg-decor" aria-hidden="true">
+          <div className="bg-orb bg-orb--emerald" />
+          <div className="bg-orb bg-orb--amber" />
+          <div className="bg-orb bg-orb--sky" />
+        </div>
         <ToastProvider>
           <div className="shell">
             <Sidebar />

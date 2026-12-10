@@ -129,11 +129,11 @@ export function Sidebar() {
               <Link
                 key={item.href}
                 href={item.href}
-                title={collapsed ? item.label : undefined}
+                title={item.label}
                 className={isActive ? "nav-link nav-link--active" : "nav-link"}
               >
                 <span className="nav-icon-wrap">
-                  <Icon size={17} strokeWidth={2.2} />
+                  <Icon size={18} strokeWidth={2.2} />
                 </span>
                 {!collapsed ? <span>{item.label}</span> : null}
               </Link>

@@ -20,7 +20,9 @@ export function TopHeader({
   return (
     <header className="top-header">
       <div className="top-header-left">
-        {icon ? <IconBadge icon={icon} tone={iconTone} size="md" /> : null}
+        {icon ? (
+          <IconBadge icon={icon} tone={iconTone} size="md" title={title} />
+        ) : null}
         <div>
           <h1 className="page-title">{title}</h1>
           {subtitle ? <p className="page-subtitle">{subtitle}</p> : null}

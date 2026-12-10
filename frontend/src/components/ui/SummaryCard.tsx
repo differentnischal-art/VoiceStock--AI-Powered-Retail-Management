@@ -50,7 +50,13 @@ export function SummaryCard({
       <div className="summary-card-head">
         <span className="summary-label">{label}</span>
         {icon ? (
-          <IconBadge icon={icon} tone={mapIconTone(tone)} size="sm" rounded />
+          <IconBadge
+            icon={icon}
+            tone={mapIconTone(tone)}
+            size="sm"
+            rounded
+            title={label}
+          />
         ) : null}
       </div>
       <strong className="summary-value">{value}</strong>
