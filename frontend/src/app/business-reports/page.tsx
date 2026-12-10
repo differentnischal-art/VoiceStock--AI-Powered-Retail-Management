@@ -1,9 +1,21 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import {
+  AlertTriangle,
+  BriefcaseBusiness,
+  IndianRupee,
+  Plus,
+  Printer,
+  RefreshCw,
+  TrendingUp,
+  Users,
+  Wallet,
+} from "lucide-react";
 import { StockAdjustModal } from "../../components/shared/StockAdjustModal";
 import { useToast } from "../../components/shared/ToastProvider";
 import { TopHeader } from "../../components/shared/TopHeader";
+import { EmptyState } from "../../components/ui/EmptyState";
 import {
   HourlySalesChart,
   ProfitVsRevenueChart,
@@ -119,7 +131,7 @@ export default function BusinessReportsPage() {
   const inv = report?.inventory_health;
 
   return (
-    <>
+    <div className="page-enter" style={{ display: "flex", flexDirection: "column", gap: "22px" }}>
       <div className="print-only-header">
         <h1 style={{ margin: 0 }}>Samita Retail — Business Intelligence Report</h1>
         <p style={{ margin: "4px 0 0", fontSize: "13px" }}>
@@ -130,7 +142,9 @@ export default function BusinessReportsPage() {
 
       <TopHeader
         title="Business Reports"
-        subtitle="Real sales profitability, inventory losses, CCTV visitor correlation, and data-driven business feedback."
+        subtitle="Track real sales, gross profit, damaged stock losses, visitor matches, and AI feedback."
+        icon={BriefcaseBusiness}
+        iconTone="emerald"
         actions={
           <>
             <select
@@ -168,7 +182,8 @@ export default function BusinessReportsPage() {
               className="btn btn--secondary"
               onClick={handleOpenLossModal}
             >
-              + Log Damaged
+              <Plus size={15} />
+              Log Damaged
             </button>
             <button
               type="button"
@@ -176,6 +191,7 @@ export default function BusinessReportsPage() {
               onClick={() => void loadReport()}
               disabled={loading}
             >
+              <RefreshCw size={15} />
               {loading ? "Refreshing..." : "Refresh"}
             </button>
             <button
@@ -183,6 +199,7 @@ export default function BusinessReportsPage() {
               className="btn btn--primary"
               onClick={() => window.print()}
             >
+              <Printer size={15} />
               Export PDF
             </button>
           </>
@@ -212,6 +229,7 @@ export default function BusinessReportsPage() {
               ? `${sales.transactions} bills · ${formatDelta(sales.revenue_change_pct, period)}`
               : undefined
           }
+          icon={IndianRupee}
           tone="accent"
         />
         <SummaryCard
@@ -226,6 +244,7 @@ export default function BusinessReportsPage() {
               ? `COGS: ${formatCurrency(sales.cogs)} · ${formatDelta(sales.profit_change_pct, period)}`
               : undefined
           }
+          icon={TrendingUp}
           tone="success"
         />
         <SummaryCard
@@ -236,6 +255,7 @@ export default function BusinessReportsPage() {
               ? `Damaged/Shrinkage Loss: ${formatCurrency(sales.damaged_loss_value)}`
               : undefined
           }
+          icon={sales && sales.damaged_loss_value > 0 ? AlertTriangle : Wallet}
           tone={sales && sales.damaged_loss_value > 0 ? "warning" : "default"}
         />
         <SummaryCard
@@ -252,6 +272,7 @@ export default function BusinessReportsPage() {
                 : "No CCTV visits in range"
               : undefined
           }
+          icon={Users}
         />
       </section>
 
@@ -338,9 +359,12 @@ export default function BusinessReportsPage() {
 
         <div className="table-scroll">
           {!report || report.product_profitability.length === 0 ? (
-            <div className="table-empty">
-              No product sales recorded for {sales?.start_date} to {sales?.end_date}.
-            </div>
+            <EmptyState
+              icon={TrendingUp}
+              tone="sky"
+              title="No product sales in this period"
+              description={`No bills were recorded between ${sales?.start_date ?? ""} and ${sales?.end_date ?? ""}.`}
+            />
           ) : (
             <table className="inventory-table">
               <thead>
@@ -598,6 +622,6 @@ export default function BusinessReportsPage() {
         onClose={() => setLossModalProduct(null)}
         onSubmit={handleSubmitLoss}
       />
-    </>
+    </div>
   );
 }

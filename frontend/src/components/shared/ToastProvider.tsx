@@ -6,6 +6,7 @@ import React, {
   useContext,
   useState,
 } from "react";
+import { AlertCircle, CheckCircle2, Info, X } from "lucide-react";
 
 export type ToastVariant = "success" | "error" | "info";
 
@@ -49,14 +50,23 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             className={`toast toast--${toast.variant}`}
             role="status"
           >
-            <span>{toast.message}</span>
+            <span className="toast-content">
+              {toast.variant === "success" ? (
+                <CheckCircle2 size={17} />
+              ) : toast.variant === "error" ? (
+                <AlertCircle size={17} />
+              ) : (
+                <Info size={17} />
+              )}
+              <span>{toast.message}</span>
+            </span>
             <button
               type="button"
               className="toast-close"
               onClick={() => dismiss(toast.id)}
               aria-label="Dismiss notification"
             >
-              ✕
+              <X size={15} />
             </button>
           </div>
         ))}

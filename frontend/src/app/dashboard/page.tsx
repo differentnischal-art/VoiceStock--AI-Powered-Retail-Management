@@ -2,13 +2,26 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import {
+  AlertTriangle,
+  IndianRupee,
+  LayoutDashboard,
+  Package,
+  Plus,
+  ReceiptText,
+  RefreshCw,
+  ShoppingCart,
+  TrendingUp,
+} from "lucide-react";
 import { StockAdjustModal } from "../../components/shared/StockAdjustModal";
 import { useToast } from "../../components/shared/ToastProvider";
 import { TopHeader } from "../../components/shared/TopHeader";
+import { EmptyState } from "../../components/ui/EmptyState";
 import {
   CategoryBreakdownChart,
   RevenueTrendChart,
 } from "../../components/ui/MiniCharts";
+import { SkeletonRows } from "../../components/ui/Skeleton";
 import { StatusBadge } from "../../components/ui/StatusBadge";
 import { SummaryCard } from "../../components/ui/SummaryCard";
 import {
@@ -23,6 +36,7 @@ import type {
   DailyReport,
   InventorySummary,
   Product,
+  StockAdjustmentReason,
   StockOperation,
   Transaction,
 } from "../../lib/types";
@@ -66,11 +80,18 @@ export default function DashboardPage() {
   const handleQuickRestock = async (
     productId: number,
     operation: StockOperation,
-    quantity: number
+    quantity: number,
+    reason?: StockAdjustmentReason,
+    notes?: string
   ) => {
     setRestocking(true);
     try {
-      await adjustProductStock(productId, { operation, quantity });
+      await adjustProductStock(productId, {
+        operation,
+        quantity,
+        reason,
+        notes,
+      });
       showToast(
         `Updated stock (${operation === "in" ? "+" : "−"}${quantity} units).`,
         "success"
@@ -84,10 +105,12 @@ export default function DashboardPage() {
   const lowStockItems = report?.low_stock_products.slice(0, 6) ?? [];
 
   return (
-    <>
+    <div className="page-enter" style={{ display: "flex", flexDirection: "column", gap: "22px" }}>
       <TopHeader
-        title="Dashboard"
-        subtitle="Live database-driven overview of revenue, sales, and inventory health."
+        title="Store Dashboard"
+        subtitle="Your live daily snapshot of sales, stock health, and recent customer bills."
+        icon={LayoutDashboard}
+        iconTone="emerald"
         actions={
           <>
             <button
@@ -96,12 +119,15 @@ export default function DashboardPage() {
               onClick={() => void loadDashboard()}
               disabled={loading}
             >
+              <RefreshCw size={15} />
               {loading ? "Refreshing..." : "Refresh"}
             </button>
             <Link href="/billing" className="btn btn--secondary">
+              <ShoppingCart size={15} />
               New Sale
             </Link>
             <Link href="/inventory" className="btn btn--primary">
+              <Package size={15} />
               Manage Inventory
             </Link>
           </>
@@ -123,27 +149,29 @@ export default function DashboardPage() {
 
       <section className="summary-grid" aria-label="Store KPIs">
         <SummaryCard
-          label="Today's Revenue"
+          label="Today's Sales"
           value={report ? formatCurrency(report.today_revenue) : loading ? "..." : "₹0"}
           subtext={
             report
-              ? `All-time revenue: ${formatCurrency(report.total_revenue)}`
+              ? `All-time total: ${formatCurrency(report.total_revenue)}`
               : undefined
           }
+          icon={IndianRupee}
           tone="success"
         />
         <SummaryCard
-          label="Sales Transactions"
+          label="Bills Today"
           value={report ? report.today_transactions : loading ? "..." : "0"}
           subtext={
             report
               ? `${report.total_transactions} total · Avg ${formatCurrency(report.average_order_value)}`
               : undefined
           }
+          icon={TrendingUp}
           tone="accent"
         />
         <SummaryCard
-          label="Inventory Cost Value"
+          label="Stock Value (Cost)"
           value={
             summary
               ? formatCurrency(summary.total_inventory_value)
@@ -153,9 +181,10 @@ export default function DashboardPage() {
           }
           subtext={
             summary
-              ? `${summary.total_products} products · ${summary.total_stock_units} units`
+              ? `${summary.total_products} items · ${summary.total_stock_units} units`
               : undefined
           }
+          icon={Package}
         />
         <SummaryCard
           label="Low Stock Alerts"
@@ -163,8 +192,9 @@ export default function DashboardPage() {
           subtext={
             summary
               ? `${summary.out_of_stock_count} out of stock`
-              : "Items at or below threshold"
+              : "Items needing restock"
           }
+          icon={AlertTriangle}
           tone={summary && summary.low_stock_count > 0 ? "warning" : "default"}
         />
       </section>
@@ -172,29 +202,41 @@ export default function DashboardPage() {
       <section className="two-col-grid" aria-label="Analytics charts">
         <div className="card">
           <div className="card-title-row">
-            <h2>7-Day Revenue Trend</h2>
-            <Link href="/reports" className="btn btn--secondary btn--sm">
+            <h2>7-Day Sales Trend</h2>
+            <Link href="/business-reports" className="btn btn--secondary btn--sm">
               Full Report
             </Link>
           </div>
-          {report ? (
+          {loading && !report ? (
+            <SkeletonRows count={3} />
+          ) : report ? (
             <RevenueTrendChart points={report.daily_trend} />
           ) : (
-            <div className="table-empty">Loading sales chart...</div>
+            <EmptyState
+              icon={TrendingUp}
+              title="No sales data yet"
+              description="Complete a bill in Billing & POS to see your 7-day sales chart."
+            />
           )}
         </div>
 
         <div className="card">
           <div className="card-title-row">
-            <h2>Inventory Value by Category</h2>
+            <h2>Stock Value by Category</h2>
             <Link href="/inventory" className="btn btn--secondary btn--sm">
               View Catalog
             </Link>
           </div>
-          {summary ? (
+          {loading && !summary ? (
+            <SkeletonRows count={3} />
+          ) : summary ? (
             <CategoryBreakdownChart items={summary.category_breakdown} />
           ) : (
-            <div className="table-empty">Loading category breakdown...</div>
+            <EmptyState
+              icon={Package}
+              title="No categories found"
+              description="Add products to Inventory to view category stock values."
+            />
           )}
         </div>
       </section>
@@ -203,25 +245,29 @@ export default function DashboardPage() {
         <div className="card">
           <div className="card-title-row">
             <div>
-              <h2>Recent Transactions</h2>
-              <p className="muted-text">Latest completed bills saved in SQLite.</p>
+              <h2>Recent Bills</h2>
+              <p className="muted-text">Latest customer checkouts saved in your store.</p>
             </div>
             <Link href="/transactions" className="btn btn--secondary btn--sm">
-              All Transactions
+              All Bills
             </Link>
           </div>
 
           {loading && recentTxs.length === 0 ? (
-            <div className="table-empty">Loading transactions...</div>
+            <SkeletonRows count={3} />
           ) : recentTxs.length === 0 ? (
-            <div className="table-empty">
-              <p style={{ margin: "0 0 12px" }}>
-                No transactions recorded yet.
-              </p>
-              <Link href="/billing" className="btn btn--primary btn--sm">
-                Create First Sale
-              </Link>
-            </div>
+            <EmptyState
+              icon={ReceiptText}
+              tone="sky"
+              title="No bills yet today"
+              description="Create your first customer bill in Billing & POS."
+              action={
+                <Link href="/billing" className="btn btn--primary btn--sm">
+                  <Plus size={14} />
+                  Create First Bill
+                </Link>
+              }
+            />
           ) : (
             <div className="dashboard-list">
               {recentTxs.map((tx) => (
@@ -247,9 +293,9 @@ export default function DashboardPage() {
         <div className="card">
           <div className="card-title-row">
             <div>
-              <h2>Low Stock Alerts</h2>
+              <h2>Low Stock Attention</h2>
               <p className="muted-text">
-                Products at or below their configured restock threshold.
+                Items at or below your restock alert level.
               </p>
             </div>
             <Link href="/inventory" className="btn btn--secondary btn--sm">
@@ -257,12 +303,15 @@ export default function DashboardPage() {
             </Link>
           </div>
 
-          {lowStockItems.length === 0 ? (
-            <div className="table-empty">
-              {loading
-                ? "Checking stock levels..."
-                : "All products are healthy and above their thresholds."}
-            </div>
+          {loading && !report ? (
+            <SkeletonRows count={3} />
+          ) : lowStockItems.length === 0 ? (
+            <EmptyState
+              icon={Package}
+              tone="emerald"
+              title="All stock levels look good"
+              description="No products are currently below their low-stock threshold."
+            />
           ) : (
             <div className="dashboard-list">
               {lowStockItems.map((item) => (
@@ -270,7 +319,7 @@ export default function DashboardPage() {
                   <div>
                     <div className="product-cell-name">{item.name}</div>
                     <div className="muted-text">
-                      {item.category} · {item.stock} left (threshold{" "}
+                      {item.category} · {item.stock} left (min{" "}
                       {item.low_stock_threshold})
                     </div>
                   </div>
@@ -284,7 +333,8 @@ export default function DashboardPage() {
                       className="btn btn--sm btn--stock-in"
                       onClick={() => setRestockTarget(item)}
                     >
-                      + Restock
+                      <Plus size={13} />
+                      Restock
                     </button>
                   </div>
                 </div>
@@ -302,6 +352,6 @@ export default function DashboardPage() {
         onClose={() => setRestockTarget(null)}
         onSubmit={handleQuickRestock}
       />
-    </>
+    </div>
   );
 }

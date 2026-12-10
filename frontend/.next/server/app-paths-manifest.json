@@ -1,5 +1,7 @@
 {
-  "/business-reports/page": "app/business-reports/page.js",
   "/billing/page": "app/billing/page.js",
+  "/dashboard/page": "app/dashboard/page.js",
+  "/transactions/page": "app/transactions/page.js",
+  "/inventory/page": "app/inventory/page.js",
   "/cctv/page": "app/cctv/page.js"
 }

@@ -1,8 +1,22 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  Activity,
+  Camera,
+  Clock,
+  Eye,
+  GitCompare,
+  ReceiptText,
+  RefreshCw,
+  Trash2,
+  Upload,
+  Users,
+  Video,
+} from "lucide-react";
 import { useToast } from "../../components/shared/ToastProvider";
 import { TopHeader } from "../../components/shared/TopHeader";
+import { EmptyState } from "../../components/ui/EmptyState";
 import { HourlyComparisonChart } from "../../components/ui/MiniCharts";
 import { SummaryCard } from "../../components/ui/SummaryCard";
 import {
@@ -242,10 +256,12 @@ export default function CCTVPage() {
   const reconciliation = dailyReport?.visitor_vs_transaction;
 
   return (
-    <>
+    <div className="page-enter" style={{ display: "flex", flexDirection: "column", gap: "22px" }}>
       <TopHeader
         title="CCTV & Shop Analytics"
-        subtitle="Upload prerecorded shop footage for anonymous visitor tracking, transaction correlation, and daily shopkeeper reports."
+        subtitle="Upload prerecorded shop footage to track unique visitors, entry/exit activity, and bill matches."
+        icon={Camera}
+        iconTone="sky"
         actions={
           <>
             <input
@@ -274,6 +290,7 @@ export default function CCTVPage() {
               onClick={() => void loadAll()}
               disabled={loading}
             >
+              <RefreshCw size={15} />
               {loading ? "Refreshing..." : "Refresh"}
             </button>
           </>
@@ -372,6 +389,7 @@ export default function CCTVPage() {
               className="btn btn--primary"
               disabled={uploading || !selectedFile}
             >
+              <Upload size={15} />
               {uploading ? "Uploading..." : "Upload & Analyze Video"}
             </button>
           </div>
@@ -407,6 +425,7 @@ export default function CCTVPage() {
                         className="btn btn--secondary btn--sm"
                         onClick={() => void handleSelectVideo(vid.id)}
                       >
+                        <Eye size={13} />
                         View
                       </button>
                       <button
@@ -414,6 +433,7 @@ export default function CCTVPage() {
                         className="btn btn--delete btn--sm"
                         onClick={() => void handleDeleteVideo(vid)}
                       >
+                        <Trash2 size={13} />
                         Delete
                       </button>
                     </div>
@@ -507,10 +527,12 @@ export default function CCTVPage() {
               ) : null}
             </div>
           ) : (
-            <div className="table-empty">
-              Select or upload a shop video to preview footage and configure the
-              virtual entry line.
-            </div>
+            <EmptyState
+              icon={Video}
+              tone="sky"
+              title="No video selected"
+              description="Choose a video file on the left or click View on an uploaded clip to preview footage."
+            />
           )}
 
           {selectedVideoDetail ? (
@@ -557,6 +579,7 @@ export default function CCTVPage() {
               ? `${analytics.raw_track_count} raw tracks · ${analytics.total_entries} entries · ${analytics.total_exits} exits`
               : undefined
           }
+          icon={Users}
           tone="accent"
         />
         <SummaryCard
@@ -567,15 +590,17 @@ export default function CCTVPage() {
               ? `Peak: ${analytics.peak_hours.join(", ")}`
               : "No peak hour yet"
           }
+          icon={Clock}
         />
         <SummaryCard
-          label="Recorded Transactions"
+          label="Recorded Bills"
           value={dailyReport ? dailyReport.total_transactions : "..."}
           subtext={
             dailyReport
               ? `Sales: ${formatCurrency(dailyReport.total_sales)}`
               : undefined
           }
+          icon={ReceiptText}
           tone="success"
         />
         <SummaryCard
@@ -586,6 +611,7 @@ export default function CCTVPage() {
               ? `±${reconciliation.window_minutes}m window`
               : undefined
           }
+          icon={GitCompare}
           tone="warning"
         />
       </section>
@@ -713,10 +739,12 @@ export default function CCTVPage() {
 
         <div className="table-scroll">
           {!analytics || analytics.recent_visits.length === 0 ? (
-            <div className="table-empty">
-              No detected visitor tracks for {selectedDate}. Upload a video above
-              to run analysis.
-            </div>
+            <EmptyState
+              icon={Activity}
+              tone="sky"
+              title={`No visitor tracks for ${selectedDate}`}
+              description="Upload a shop video above or select another date to view tracked visitor entries."
+            />
           ) : (
             <table className="inventory-table">
               <thead>
@@ -771,6 +799,6 @@ export default function CCTVPage() {
           )}
         </div>
       </section>
-    </>
+    </div>
   );
 }

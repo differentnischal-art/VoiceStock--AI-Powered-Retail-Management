@@ -1,8 +1,21 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import {
+  CheckCircle2,
+  Mic,
+  Minus,
+  Plus,
+  RefreshCw,
+  Search,
+  ShoppingCart,
+  Sparkles,
+  Trash2,
+} from "lucide-react";
 import { useToast } from "../../components/shared/ToastProvider";
 import { TopHeader } from "../../components/shared/TopHeader";
+import { EmptyState } from "../../components/ui/EmptyState";
+import { SkeletonRows } from "../../components/ui/Skeleton";
 import { StatusBadge } from "../../components/ui/StatusBadge";
 import { useInventory } from "../../hooks/useInventory";
 import { checkout, formatCurrency, parseVoiceCommand } from "../../lib/api";
@@ -239,10 +252,12 @@ export default function BillingPage() {
   };
 
   return (
-    <>
+    <div className="page-enter" style={{ display: "flex", flexDirection: "column", gap: "22px" }}>
       <TopHeader
-        title="Billing & Voice POS"
-        subtitle="Create customer bills manually or with voice commands. Checkout automatically updates SQLite inventory."
+        title="Billing & POS"
+        subtitle="Create customer bills by tapping items or speaking a voice command."
+        icon={ShoppingCart}
+        iconTone="emerald"
         actions={
           <button
             type="button"
@@ -250,35 +265,39 @@ export default function BillingPage() {
             onClick={() => void refresh()}
             disabled={loading}
           >
-            {loading ? "Refreshing..." : "Refresh Catalog"}
+            <RefreshCw size={15} />
+            {loading ? "Refreshing..." : "Refresh Items"}
           </button>
         }
       />
 
       <section className="card" aria-label="Voice billing assistant">
         <div className="voice-bar">
-          <input
-            type="text"
-            className="input"
-            style={{ flex: 1, minWidth: "240px" }}
-            value={voiceText}
-            onChange={(e) => setVoiceText(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                void handleVoiceParse();
-              }
-            }}
-            placeholder='Try voice command: "Add 2 chocolates" or "Add 3 water"'
-            aria-label="Voice command input"
-          />
+          <div className="search-input-wrap" style={{ minWidth: "240px" }}>
+            <Sparkles size={16} className="search-icon-inline" />
+            <input
+              type="text"
+              className="input input--with-icon"
+              value={voiceText}
+              onChange={(e) => setVoiceText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  void handleVoiceParse();
+                }
+              }}
+              placeholder='Try voice command: "Add 2 chocolates" or "Add 3 water"'
+              aria-label="Voice command input"
+            />
+          </div>
           <button
             type="button"
             className="btn btn--secondary"
             onClick={handleMicListen}
             disabled={listening}
           >
-            {listening ? "Listening..." : "Mic"}
+            <Mic size={15} />
+            {listening ? "Listening..." : "Speak"}
           </button>
           <button
             type="button"
@@ -286,7 +305,7 @@ export default function BillingPage() {
             onClick={() => void handleVoiceParse()}
             disabled={voiceLoading || !voiceText.trim()}
           >
-            {voiceLoading ? "Parsing..." : "Run Command"}
+            {voiceLoading ? "Parsing..." : "Add by Voice"}
           </button>
         </div>
 
@@ -325,22 +344,29 @@ export default function BillingPage() {
       <section className="billing-grid">
         <div className="card">
           <div className="card-title-row">
-            <h2>Product Catalog</h2>
-            <input
-              type="search"
-              className="input"
-              style={{ maxWidth: "280px" }}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search item or barcode..."
-              aria-label="Search billing catalog"
-            />
+            <h2>Store Products</h2>
+            <div className="search-input-wrap" style={{ maxWidth: "280px" }}>
+              <Search size={15} className="search-icon-inline" />
+              <input
+                type="search"
+                className="input input--with-icon"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search item or barcode..."
+                aria-label="Search billing catalog"
+              />
+            </div>
           </div>
 
           {loading && products.length === 0 ? (
-            <div className="table-empty">Loading products...</div>
+            <SkeletonRows count={4} />
           ) : products.length === 0 ? (
-            <div className="table-empty">No matching products found.</div>
+            <EmptyState
+              icon={Search}
+              tone="amber"
+              title="No matching products"
+              description="Try searching with another product name, category, or barcode."
+            />
           ) : (
             <div className="catalog-grid">
               {products.map((product) => {
@@ -385,7 +411,8 @@ export default function BillingPage() {
                         disabled={remaining <= 0}
                         onClick={() => addToCart(product, 1)}
                       >
-                        {remaining <= 0 ? "Out of Stock" : "+ Add"}
+                        <Plus size={13} />
+                        {remaining <= 0 ? "Out of Stock" : "Add"}
                       </button>
                     </div>
                   </div>
@@ -410,9 +437,12 @@ export default function BillingPage() {
           </div>
 
           {cart.length === 0 ? (
-            <div className="table-empty">
-              Add products from the catalog or use a voice command to start a bill.
-            </div>
+            <EmptyState
+              icon={ShoppingCart}
+              tone="emerald"
+              title="Cart is empty"
+              description="Tap + Add on any product or use a voice command above to start billing."
+            />
           ) : (
             <>
               <div className="cart-list">
@@ -435,7 +465,7 @@ export default function BillingPage() {
                           updateCartQty(line.product.id, line.quantity - 1)
                         }
                       >
-                        −
+                        <Minus size={12} />
                       </button>
                       <strong style={{ minWidth: "24px", textAlign: "center" }}>
                         {line.quantity}
@@ -447,7 +477,7 @@ export default function BillingPage() {
                           updateCartQty(line.product.id, line.quantity + 1)
                         }
                       >
-                        +
+                        <Plus size={12} />
                       </button>
                       <button
                         type="button"
@@ -455,7 +485,7 @@ export default function BillingPage() {
                         onClick={() => removeFromCart(line.product.id)}
                         aria-label={`Remove ${line.product.name}`}
                       >
-                        ✕
+                        <Trash2 size={12} />
                       </button>
                     </div>
                   </div>
@@ -489,12 +519,13 @@ export default function BillingPage() {
                 disabled={checkingOut}
                 onClick={() => void handleCheckout()}
               >
-                {checkingOut ? "Processing Checkout..." : "Complete Checkout"}
+                <CheckCircle2 size={16} />
+                {checkingOut ? "Processing..." : "Complete Checkout"}
               </button>
             </>
           )}
         </aside>
       </section>
-    </>
+    </div>
   );
 }

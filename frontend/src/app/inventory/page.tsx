@@ -1,11 +1,25 @@
 "use client";
 
 import React, { useState } from "react";
+import {
+  AlertTriangle,
+  Boxes,
+  IndianRupee,
+  Minus,
+  Package,
+  Pencil,
+  Plus,
+  RefreshCw,
+  Search,
+  Trash2,
+} from "lucide-react";
 import { DeleteConfirmModal } from "../../components/shared/DeleteConfirmModal";
 import { ProductFormModal } from "../../components/shared/ProductFormModal";
 import { StockAdjustModal } from "../../components/shared/StockAdjustModal";
 import { useToast } from "../../components/shared/ToastProvider";
 import { TopHeader } from "../../components/shared/TopHeader";
+import { EmptyState } from "../../components/ui/EmptyState";
+import { SkeletonRows } from "../../components/ui/Skeleton";
 import { StatusBadge } from "../../components/ui/StatusBadge";
 import { SummaryCard } from "../../components/ui/SummaryCard";
 import { useInventory } from "../../hooks/useInventory";
@@ -96,10 +110,12 @@ export default function InventoryPage() {
   const categories = summary?.categories ?? [];
 
   return (
-    <>
+    <div className="page-enter" style={{ display: "flex", flexDirection: "column", gap: "22px" }}>
       <TopHeader
         title="Inventory Management"
-        subtitle="Track retail stock, pricing, low-stock alerts, and restocking operations."
+        subtitle="Manage your store items, prices, stock quantities, and low-stock alerts."
+        icon={Package}
+        iconTone="emerald"
         actions={
           <>
             <button
@@ -108,14 +124,16 @@ export default function InventoryPage() {
               onClick={() => void refresh()}
               disabled={loading || mutating}
             >
-              Refresh
+              <RefreshCw size={15} />
+              {loading ? "Refreshing..." : "Refresh"}
             </button>
             <button
               type="button"
               className="btn btn--primary"
               onClick={openAddModal}
             >
-              + Add Product
+              <Plus size={16} />
+              Add Product
             </button>
           </>
         }
@@ -143,6 +161,7 @@ export default function InventoryPage() {
               ? `Across ${summary.categories.length} categories`
               : "Loading catalog..."
           }
+          icon={Package}
           tone="accent"
         />
         <SummaryCard
@@ -153,6 +172,7 @@ export default function InventoryPage() {
               ? `${summary.out_of_stock_count} out of stock`
               : "Loading stock..."
           }
+          icon={Boxes}
           tone="success"
         />
         <SummaryCard
@@ -163,6 +183,7 @@ export default function InventoryPage() {
               ? `Retail value: ${formatCurrency(summary.potential_retail_value)}`
               : "Calculating value..."
           }
+          icon={IndianRupee}
           tone="default"
         />
         <SummaryCard
@@ -173,6 +194,7 @@ export default function InventoryPage() {
               ? "Showing low-stock items (click to show all)"
               : "Click to filter low-stock items"
           }
+          icon={AlertTriangle}
           tone={summary && summary.low_stock_count > 0 ? "warning" : "default"}
           active={lowStockOnly}
           onClick={() => setLowStockOnly((prev) => !prev)}
@@ -182,9 +204,10 @@ export default function InventoryPage() {
       <section className="card toolbar-card" aria-label="Search and filter">
         <div className="toolbar">
           <div className="search-input-wrap">
+            <Search size={16} className="search-icon-inline" />
             <input
               type="search"
-              className="input"
+              className="input input--with-icon"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by product name, category, or barcode..."
@@ -243,17 +266,30 @@ export default function InventoryPage() {
         <div className="table-header-bar">
           <h2>Products ({products.length})</h2>
           <span className="muted-text">
-            Items with stock at or below threshold are highlighted automatically.
+            Items at or below their restock threshold are highlighted.
           </span>
         </div>
 
         <div className="table-scroll">
           {loading && products.length === 0 ? (
-            <div className="table-empty">Loading inventory products...</div>
+            <SkeletonRows count={5} />
           ) : products.length === 0 ? (
-            <div className="table-empty">
-              No products match your current search or filter criteria.
-            </div>
+            <EmptyState
+              icon={Package}
+              tone="amber"
+              title="No matching products"
+              description="Try clearing your search or category filter, or add a new product."
+              action={
+                <button
+                  type="button"
+                  className="btn btn--primary btn--sm"
+                  onClick={openAddModal}
+                >
+                  <Plus size={14} />
+                  Add Product
+                </button>
+              }
+            />
           ) : (
             <table className="inventory-table">
               <thead>
@@ -262,8 +298,8 @@ export default function InventoryPage() {
                   <th>Category</th>
                   <th className="num-col">Purchase Price</th>
                   <th className="num-col">Selling Price</th>
-                  <th className="num-col">Available Qty</th>
-                  <th className="num-col">Threshold</th>
+                  <th className="num-col">In Stock</th>
+                  <th className="num-col">Min Alert</th>
                   <th>Status</th>
                   <th className="num-col">Actions</th>
                 </tr>
@@ -313,7 +349,8 @@ export default function InventoryPage() {
                           onClick={() => openStockModal(product, "in")}
                           title="Stock In"
                         >
-                          + In
+                          <Plus size={13} />
+                          In
                         </button>
                         <button
                           type="button"
@@ -322,13 +359,15 @@ export default function InventoryPage() {
                           disabled={product.stock === 0}
                           title="Stock Out"
                         >
-                          − Out
+                          <Minus size={13} />
+                          Out
                         </button>
                         <button
                           type="button"
                           className="btn btn--sm btn--secondary"
                           onClick={() => openEditModal(product)}
                         >
+                          <Pencil size={12} />
                           Edit
                         </button>
                         <button
@@ -336,6 +375,7 @@ export default function InventoryPage() {
                           className="btn btn--sm btn--delete"
                           onClick={() => setDeletingProduct(product)}
                         >
+                          <Trash2 size={12} />
                           Delete
                         </button>
                       </div>
@@ -373,6 +413,6 @@ export default function InventoryPage() {
         onClose={() => setDeletingProduct(null)}
         onConfirm={handleDeleteConfirm}
       />
-    </>
+    </div>
   );
 }
